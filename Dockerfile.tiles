@@ -1,0 +1,9 @@
+# tippecanoe is not published as a usable public image any more, so build it.
+# The result is cached, so this only compiles once.
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git build-essential libsqlite3-dev zlib1g-dev ca-certificates \
+    && git clone --depth 1 https://github.com/felt/tippecanoe.git /src \
+    && make -C /src -j"$(nproc)" && make -C /src install \
+    && rm -rf /src /var/lib/apt/lists/*
+WORKDIR /data

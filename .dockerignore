@@ -1,0 +1,11 @@
+build/
+data/
+site/*.pmtiles
+site/*.geojson
+prepare_data.py
+make_tiles.sh
+make_tiles.ps1
+serve.py
+Dockerfile.tiles
+tiles_build.log
+*.md

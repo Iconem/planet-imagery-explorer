@@ -1,0 +1,50 @@
+name: build and publish the map image
+
+# Use this workflow when THIS webmap folder is the repository root.
+# (If instead you push the whole project, use the copy at
+#  ../.github/workflows/webmap.yml, which sets context: ./webmap.)
+#
+# Only the app is built: ~1 MB. The data files are never in git - they live on
+# the VM and are mounted into the container at runtime.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'nginx.conf'
+      - 'Dockerfile'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # GHCR rejects uppercase names, and org names often contain capitals
+      - name: lowercase the image path
+        id: img
+        run: echo "name=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/planet-imagery-explorer" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.img.outputs.name }}:latest
+            ${{ steps.img.outputs.name }}:${{ github.sha }}
+
+      - name: trigger the Portainer redeploy
+        if: ${{ secrets.PORTAINER_WEBHOOK != '' }}
+        run: curl -fsS -X POST "${{ secrets.PORTAINER_WEBHOOK }}"

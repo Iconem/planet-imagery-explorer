@@ -1,0 +1,10 @@
+# The data is far too big for git: footprints.pmtiles alone is 114 MB, over
+# GitHub's 100 MB hard limit. It lives on the VM and is mounted at runtime.
+data/
+build/
+site/data/
+tiles_build.log
+
+__pycache__/
+*.pyc
+node_modules/

@@ -1,0 +1,17 @@
+# LOCAL development / testing only.
+# Builds the image from this folder and mounts ./data, so no registry and no
+# image name are involved:  docker compose up -d --build   ->  localhost:8080
+#
+# For the VM, use docker-compose.vm.yml instead: it pulls the published image
+# and mounts the data directory that lives on the server.
+services:
+  planet-imagery-explorer:
+    build: .
+    image: planet-imagery-explorer:local
+    container_name: planet-imagery-explorer
+    ports:
+      - "8080:80"
+    volumes:
+      # only the small data files - the GeoTIFFs never enter the container
+      - ./data:/usr/share/nginx/html/data:ro
+    restart: unless-stopped
