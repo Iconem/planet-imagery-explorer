@@ -77,9 +77,6 @@ No rebuild, no redeploy — the data is mounted, not baked in.
 
     python prepare_data.py          # gpkg + CSVs -> the 3 json files (~2 min)
     bash make_tiles.sh              # -> footprints.pmtiles (~12 min, needs Docker)
-    scp data/* user@vm:/mnt/2tb-disk/apps/planet-imagery-explorer/
-
-Then refresh the browser.
 
 ---
 
@@ -98,39 +95,9 @@ To test the real container instead:
 
 ---
 
-## The files
-
-| File                           | Role                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------- |
-| `site/index.html`              | the page: panel, filters, timeline                                     |
-| `site/app.js`                  | all the logic — layers, filters, colouring, timeline, search           |
-| `site/basemap.json`            | MapLibre style (Positron Indigo, HeritageWatch colours)                |
-| `nginx.conf`                   | serves the app; `Accept-Ranges` on `/data/` is what makes PMTiles work |
-| `Dockerfile`                   | the published image: nginx + the three `site/` files, ~1 MB of app     |
-| `docker-compose.yml`           | **local only** — builds from source, mounts `./data`                   |
-| `docker-compose.vm.yml`        | reference copy of the production stack (see below)                     |
-| `prepare_data.py`              | builds `sites.geojson`, `components.geojson`, `downloaded.json`        |
-| `make_tiles.sh`                | builds `footprints.pmtiles` with tippecanoe, in a container            |
-| `Dockerfile.tiles`             | compiles tippecanoe; used only by `make_tiles.sh`                      |
-| `serve.py`                     | local dev server with HTTP range support                               |
-| `.github/workflows/deploy.yml` | on push to `main`: build the image, push to GHCR                       |
-| `DEPLOY.md`                    | the deployment walkthrough                                             |
-
-### About `docker-compose.vm.yml`
-
-Nothing reads it automatically. The production stack was pasted by hand into
-Portainer, which stores its own copy. This file is the version-controlled
-record of what is deployed — keep it in step with Portainer when you change
-either one.
-
----
-
 ## Deployment, in one paragraph
 
 Pushing to `main` makes GitHub Actions build the image and push it to
 `ghcr.io/iconem/planet-imagery-explorer`. Portainer on the VM pulls that image
 by name, mounts the data directory read-only, and Traefik puts it behind TLS
-and a login. GitHub and Portainer never talk to each other — they only share
-the image name.
-
-Full instructions in [DEPLOY.md](DEPLOY.md).
+and a login.
