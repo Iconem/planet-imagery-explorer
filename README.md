@@ -3,7 +3,7 @@
 A read-only map of what satellite imagery exists over the UNESCO World
 Heritage List.
 
-Live: <https://pt-imagery-explorer.prod.heritagewatch.ai>
+Live: <https://unesco-planet-baseline.prod.heritagewatch.ai>
 
 It answers one question — **do we have pictures of this place, and when?** —
 across 1 247 UNESCO sites, their 6 219 individual components, and 222 536
